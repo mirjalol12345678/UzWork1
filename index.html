@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UZWORK</title>
+  <link rel="icon" type="image/svg+xml" href="./styles/uzwork-logo.svg">
+  <link rel="stylesheet" href="./styles/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div class="boot-loader"></div>
+  </div>
+  <script>
+    (function bootstrapUzwork() {
+      const params = new URLSearchParams(window.location.search);
+      const backendFromQuery = params.get('backend') || '';
+      let backendFromStorage = '';
+      try {
+        backendFromStorage = window.localStorage.getItem('uzwork_backend_url') || '';
+      } catch (error) {
+        backendFromStorage = '';
+      }
+
+      const fallbackBackend = window.location.port === '3000'
+        ? window.location.origin
+        : `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:3000`;
+      const selectedBase = (backendFromQuery || backendFromStorage || fallbackBackend).trim();
+      const backendBase = (selectedBase || fallbackBackend).replace(/\/+$/, '');
+      window.__UZWORK_BACKEND_URL = backendBase;
+
+      const socketScript = document.createElement('script');
+      socketScript.src = `${backendBase}/socket.io/socket.io.js`;
+
+      socketScript.onerror = () => {
+        console.error('Socket script yuklanmadi:', socketScript.src);
+      };
+
+      document.head.appendChild(socketScript);
+
+      window.setTimeout(() => {
+        const appRoot = document.getElementById('app');
+        if (!appRoot || !appRoot.querySelector('.boot-loader')) {
+          return;
+        }
+
+        appRoot.innerHTML = `
+          <article class="card empty-card">
+            <h2>Ilova ochilmadi</h2>
+            <p class="muted">Sahifani Ctrl+F5 bilan yangilang yoki <strong>http://127.0.0.1:3000</strong> manzilidan oching.</p>
+          </article>
+        `;
+      }, 5000);
+    }());
+  </script>
+  <script type="module" src="./js/app.js?v=20260303_2208"></script>
+</body>
+</html>
